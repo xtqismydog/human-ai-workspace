@@ -1,0 +1,7 @@
+interface:
+  display_name: "Human-AI Workspace"
+  short_description: "Keep human edits and decisions clear across AI handoffs."
+  default_prompt: "Use $human-ai-workspace to explain the decision, protect my edits and show the next person where to continue."
+
+policy:
+  allow_implicit_invocation: true

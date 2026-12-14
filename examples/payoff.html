@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一页交接能省多少 token？ · Human-AI Workspace</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f7f1;color:#19352f;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1000px,92%);margin:auto;padding:22px 0 32px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+header,.row,footer,.stats{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{font-size:13px;color:#4d645e}
+header{padding-bottom:15px;border-bottom:1px solid #d5ded7}
+header b{display:flex;align-items:center;gap:9px;letter-spacing:.02em}
+h1{font-size:clamp(26px,4vw,41px);line-height:1.3;letter-spacing:-.035em;margin:26px 0 7px}
+p{margin:0;color:#536860}
+.choice{display:flex;gap:6px;margin:22px 0 16px;background:#e7ebe5;padding:5px;border-radius:13px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.choice button{flex:1;padding:10px 4px;border-radius:9px;font-weight:600}
+.choice span{margin-left:10px;color:#536860;font-size:13px;font-weight:400}
+button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #123b331b;color:#076954}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+section,form{border-radius:18px;padding:clamp(20px,3.5vw,32px)}
+section{color:#fff;background:#103f37;--ink:#a1f2c9}
+section.loss{background:#462c32;--ink:#ffbe9d}
+section.flat{background:#37434b;--ink:#ffe5aa}
+.label{color:#fffD;font-size:14px}
+strong{display:block;line-height:1.2;font-size:clamp(34px,5vw,57px);letter-spacing:-.035em;color:var(--ink);white-space:nowrap;margin:5px 0}
+small{font-size:15px;letter-spacing:0;font-weight:400}
+#turn{font-weight:650;font-size:20px}
+.stats{border-top:1px solid #fff3;padding-top:15px;margin-top:13px}
+.stats div:last-child{text-align:right}
+#chart{width:100%;height:auto;display:block;margin-top:12px;color:#fffd;overflow:visible}
+form{background:white;border:1px solid #dfe5dc}
+h2{font-size:17px;margin:0}
+#defaults{color:#096952;font-size:14px;padding:6px 0 6px 15px;text-decoration:underline;text-underline-offset:4px}
+form p{border-top:1px solid #e0e6df;padding-top:14px;margin-top:16px;font-size:13px}
+label{display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:8px;margin-top:15px}
+output{color:#00654c;font-weight:650;white-space:nowrap}
+input{display:block;width:100%;margin:2px 0;height:24px;accent-color:#0f725e;cursor:pointer}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #e29131;outline-offset:3px}
+.math{font-size:14px;margin:17px 0 0}
+details{margin-top:20px;padding:14px 0;border-block:1px solid #d5ded7;font-size:14px}
+summary{font-weight:600;cursor:pointer}
+details p{margin:10px 0}
+footer{margin-top:14px;flex-wrap:wrap}
+@media(max-width:750px){
+main{padding-top:12px}header{font-size:12px;padding-bottom:10px}h1{margin-top:18px}
+.choice{margin:15px 0 10px}.choice button{padding:6px 3px;font-size:14px}.choice span{display:block;margin:0;font-size:12px}
+.grid{grid-template-columns:1fr;gap:10px}section,form{padding:18px}
+.stats{margin-top:9px;padding-top:9px}#chart{margin-top:4px;max-height:150px}
+.label,.math,p{font-size:13px}#turn{font-size:17px}label{margin-top:9px}
+}
+@media(max-width:365px){.choice button,header{font-size:11px}header svg{display:none}strong{font-size:30px}}
+</style>
+<main>
+  <header>
+    <b><svg width="21" height="23" viewBox="0 0 21 23" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 5v17h15M5 1h15v17H5zM8 6h9M8 10h7"/></svg>Human-AI Workspace</b>
+    <a href="../README.zh-CN.md">返回中文说明</a>
+  </header>
+  <h1>一页交接能省多少 token？</h1>
+  <p>核对封面、口播和字幕里的地点。先读交接页再读三份稿件，共 377 tokens。你平时会怎么找？</p>
+  <div class="choice" role="group" aria-label="选择对照的读取方式">
+    <button type="button" aria-pressed="true" data-base="877">读完整个示例<span>12 份 · 877 tokens</span></button>
+    <button type="button" aria-pressed="false" data-base="142">直接读已知文件<span>3 份 · 142 tokens</span></button>
+  </div>
+  <div class="grid">
+    <section id="result" aria-live="polite" aria-atomic="true">
+      <div class="label" id="headline"></div>
+      <strong><span id="net"></span> <small>tokens</small></strong>
+      <div id="turn"></div>
+      <svg id="chart" viewBox="0 0 420 156" role="img" aria-label="累计节省的正文 token 随核对次数的变化"></svg>
+      <div class="stats">
+        <div><div class="label">每次预计节省</div><b id="each"></b></div>
+        <div><div class="label">每次预计额外查阅</div><b id="extra"></b></div>
+      </div>
+    </section>
+    <form id="settings">
+      <div class="row"><h2>调整使用假设</h2><button id="defaults" type="button">恢复默认</button></div>
+      <label for="runs">核对次数 N<output id="n"></output></label>
+      <input id="runs" type="range" min="0" max="100" value="10">
+      <label for="fixed">整理和维护总开销 C<output id="c"></output></label>
+      <input id="fixed" type="range" min="0" max="10000" step="50" value="1000">
+      <label for="chance">需要额外查阅的概率 p<output id="p"></output></label>
+      <input id="chance" type="range" min="0" max="100" value="10">
+      <label for="fallback">每次额外查阅量 F<output id="f"></output></label>
+      <input id="fallback" type="range" min="0" max="2000" step="10" value="300">
+      <p>整理开销只扣一次。若交接页漏掉信息，还要打开旧稿或检查记录，这部分算额外查阅。</p>
+    </form>
+  </div>
+  <p class="math" id="equation"></p>
+  <details>
+    <summary>哪些数字是实测的？</summary>
+    <p><a href="library/README.md">图书馆示例</a>的每份文件按 o200k_base 独立编码后相加。全读包括项目内的 Markdown 和字幕文件，含 work 里的旧稿和检查记录，排除另作交接练习的 transfer.md。</p>
+    <p>三份当前稿共 142 tokens，交接页另加 235 tokens。如果你已经知道路径，直接读三稿会更省。全读只是一种对照，实际找文件时还可能用搜索。</p>
+    <p>每次预计节省 D = 对照正文量 − 377 − p × F。累计净节省 = N × D − C。第一次净节省大于零才计入收益。固定开销在所选次数内只扣一次，额外查阅只计交接方案多读的部分。</p>
+    <p>四个滑块都是假设值。这里只比较正文输入，未计共同提问、文件路径和工具封装，也未测试准确率、耗时、缓存或 API 费用。</p>
+  </details>
+  <footer><span>正文实测 · 使用次数与额外开销为假设</span><a href="../tools/benchmark.py">查看复测脚本 ↗</a></footer>
+  <noscript>请启用 JavaScript 调整本地计算参数。</noscript>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const modes = document.querySelectorAll('[data-base]');
+const fmt = value => value.toLocaleString('zh-CN', {maximumFractionDigits: 2});
+const signed = value => (value > 0 ? '+' : '') + fmt(value);
+function select(button) {
+  for (const mode of modes) mode.setAttribute('aria-pressed', String(mode === button));
+  update();
+}
+function update() {
+  const b = Number(document.querySelector('[aria-pressed=true]').dataset.base);
+  const [n,c,p,f] = ['runs','fixed','chance','fallback'].map(id => el(id).valueAsNumber);
+  // Integer hundredths preserve the strict break-even boundary.
+  const d = (b - 377) * 100 - p * f;
+  const net = n * d - c * 100;
+  const first = d > 0 ? Math.floor(c * 100 / d) + 1 : null;
+  el('n').value = n + ' 次';
+  el('c').value = fmt(c) + ' tokens';
+  el('p').value = p + '%';
+  el('f').value = fmt(f) + ' tokens';
+  el('result').className = net > 0 ? '' : net < 0 ? 'loss' : 'flat';
+  el('headline').textContent = '核对 ' + n + ' 次后的预计净节省' + (net < 0 ? ' · 交接方案更费' : net === 0 ? ' · 刚好抵消' : '');
+  el('net').textContent = signed(net / 100);
+  el('turn').textContent = first ? '第 ' + fmt(first) + ' 次开始净省' : '按当前假设，核对再多次也不会净省';
+  el('each').textContent = signed(d / 100) + ' tokens';
+  el('extra').textContent = fmt(p * f / 100) + ' tokens';
+  el('equation').textContent = '累计净节省 = ' + n + ' × (' + b + ' − 377 − ' + p + '% × ' + fmt(f) + ') − ' + fmt(c) + ' = ' + fmt(net / 100) + ' tokens';
+  chart(n,c,d/100);
+}
+function chart(n,c,d) {
+  const end = Math.max(1,n), last = end*d-c;
+  const hi = Math.max(0,last), lo = Math.min(-c,last);
+  const y = v => hi === lo ? 72 : 18 + 96 * (hi-v)/(hi-lo);
+  const a = y(-c), z = y(0), b = y(last);
+  el('chart').innerHTML = `
+    <g font-size="15" fill="currentColor">
+      <text x="2" y="${z+5}">0</text>
+      <text x="24" y="149">起点</text>
+      <text x="412" y="149" text-anchor="end">第 ${end} 次</text>
+    </g>
+    <path d="M24 ${z} H412" stroke="currentColor" stroke-dasharray="4 5" opacity=".5"/>
+    <path d="M24 ${z} V${a} L412 ${b} V${z} Z" fill="var(--ink)" opacity=".14"/>
+    <path d="M24 ${a} L412 ${b}" stroke="var(--ink)" stroke-width="3"/>
+    <circle cx="${n ? 412 : 24}" cy="${n ? b : a}" r="6" fill="var(--ink)"/>`;
+}
+for (const mode of modes) mode.addEventListener('click', () => select(mode));
+el('settings').addEventListener('input', update);
+el('defaults').addEventListener('click', () => { el('settings').reset(); select(modes[0]); });
+update();
+</script>
+</html>
