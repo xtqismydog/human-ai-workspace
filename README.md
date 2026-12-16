@@ -1,6 +1,53 @@
-# 和 AI 一起干活，隔几天回来，还接得上吗？
+# 换个 AI，还得把项目从头讲一遍吗？
 
-**Human-AI Workspace**　[安装与用法](README.zh-CN.md#放到自己的项目里) · [交接示例](examples/riverwalk/README.md) · [Skill 原文](skills/human-ai-workspace/SKILL.md) · [English](README.en.md)
+**Human-AI Workspace** · [English](README.en.md) · [中文指南](README.zh-CN.md) · [查看 Skill](skills/human-ai-workspace/SKILL.md)
+
+> 昨天说的改动先别发。还有，最后那句话我自己改过，别给我改回去了。
+
+一段新对话里，AI 怎么知道“昨天说的”是哪件事，“我自己改过的”又是哪一版？
+
+我写了一个 Agent Skill。每次收工，AI 把**该用哪份文件、为什么这么改、还有什么没定**写进项目里的一页 Markdown。隔几天回来，你和下一个 AI 都能顺着这页接着做。
+
+## 先试一次，暂时不用安装
+
+把[这一页交接](examples/riverwalk/README.md)的正文复制到一个新对话里，问它这三个问题。
+
+```text
+明晚我几点去哪儿集合？下周的通知现在能发吗？我亲手改的那句话还在吗？
+```
+
+<details>
+<summary>看看它答对了几件事</summary>
+
+明晚照旧，**晚上八点去西门**。即使物业今天同意开北门，改的也是下周。
+
+下周的通知**先别发**。等物业确认北门能开，才能通知大家下周改成晚上七点在北门集合。
+
+最后一句“跟着水声去看星星”还在。把[原稿](examples/riverwalk/图文/历史/海报.md)和[现在的海报](examples/riverwalk/图文/海报.md)放在一起，你能亲眼看到，改的只有标题。
+
+</details>
+
+这一步只检验一页交接能不能讲明白。想知道用上 Skill 到底多做了什么，可以让两个 AI [从同一批原稿开始做一次对照](examples/hand-off-test.md)。
+
+## 在自己的项目里试试
+
+用 Codex 的话，在项目根目录运行下面这条命令。需要 Node.js。已有同名 Skill 时请先备份，也可以[手动安装](README.zh-CN.md#放到自己的项目里)。
+
+```sh
+npx skills add xtqismydog/human-ai-workspace --skill human-ai-workspace -a codex
+```
+
+今天收工前，告诉它你刚做的决定。
+
+> 用 $human-ai-workspace 收好这次改稿。我手改的最后一句保留。新版等同事确认时间再发。下次打开项目，让我能看见改了什么，也能点开原稿。
+
+下次开个新对话，只说一句。
+
+> 用 $human-ai-workspace 接着上次做。找出现在该用的稿子，告诉我能不能发，给我看依据。先别改文件。
+
+---
+
+## 和 AI 一起干活，隔几天回来，还接得上吗？
 
 我平时手上总有几个项目交替着做。一件事做到一半，临时有别的事要忙，想着明天接着干。至于这个“明天”到底是哪天，就很难说了。
 
@@ -72,6 +119,4 @@
 
 ---
 
-想试试换个 AI 能不能接上，可以把[这份夜游安排](examples/riverwalk/README.md)交给一个没看过聊天的助手，问它明晚去哪儿集合、下周的通知能不能发。也可以[自己做一次对照实验](examples/hand-off-test.md)，看看哪些交代真的有用。
-
-[用到自己的项目里](README.zh-CN.md#放到自己的项目里) · [查找文件和盘点空间](tools/README.md) · [用量怎么算](README.zh-CN.md#整理一次回来几次才划算)
+[按记得的说法找文件](README.zh-CN.md#按你记得的说法找不必记目录) · [盘点空间](tools/README.md) · [算算接手几次才划算](README.zh-CN.md#整理一次回来几次才划算)
