@@ -1,7 +1,7 @@
 interface:
   display_name: "Human-AI Workspace"
   short_description: "Keep human edits and decisions clear across AI handoffs."
-  default_prompt: "Use $human-ai-workspace to explain the decision, protect my edits and show the next person where to continue."
+  default_prompt: "用 $human-ai-workspace 顺着事情的来龙去脉写清楚这次为什么改、我的手改稿要保留什么、接手后怎么继续。"
 
 policy:
   allow_implicit_invocation: true

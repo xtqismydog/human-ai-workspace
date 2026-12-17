@@ -1,16 +1,59 @@
-# 换个 AI，还得把项目从头讲一遍吗？
+# Human-AI Workspace
 
-**Human-AI Workspace** · [English](README.en.md) · [中文指南](README.zh-CN.md) · [查看 Skill](skills/human-ai-workspace/SKILL.md)
+**一套给人和 AI 共用的文件管理方式。** [中文指南](README.zh-CN.md) · [English](README.en.md) · [Agent Skill](skills/human-ai-workspace/SKILL.md)
 
-> 昨天说的改动先别发。还有，最后那句话我自己改过，别给我改回去了。
+假设我让 AI 改个标题。等到要发海报时，文件夹里躺着 `海报.md`、`海报_修改版.md`、`海报_最终版.md`。我得挨个打开，找出哪一份既改了标题，又保留了我昨晚亲手写的最后一句。
 
-一段新对话里，AI 怎么知道“昨天说的”是哪件事，“我自己改过的”又是哪一版？
+下次换个 AI 来改，它也得猜一遍。
 
-我写了一个 Agent Skill。每次收工，AI 把**该用哪份文件、为什么这么改、还有什么没定**写进项目里的一页 Markdown。隔几天回来，你和下一个 AI 都能顺着这页接着做。
+所以我给我们俩定了个规矩。**同一份海报，改多少次都从原来的地方打开。** 项目里留一页说明，人用它找成果，AI 用它决定接下来读什么。
 
-## 先试一次，暂时不用安装
+## 给人，打开就知道该用哪一份
 
-把[这一页交接](examples/riverwalk/README.md)的正文复制到一个新对话里，问它这三个问题。
+试着打开[夜游项目](examples/riverwalk/README.md)。第一行就能回答明晚几点、去哪儿。要看文案，点[海报](examples/riverwalk/图文/海报.md)。想看看标题改得好不好，旁边就有[原稿](examples/riverwalk/图文/历史/海报.md)。至于下周为什么还不能发通知，读到那一步就能看到还在等谁确认。
+
+我想省下的是每次找文件都得重新做一遍的判断。海报改了，旧版进历史。[主持稿](examples/riverwalk/节目/主持稿.md)还有人要用，它就继续留在原处。
+
+## 给 AI，知道哪些文件可以先不读
+
+换个任务。要核对[图书馆短片](examples/library/README.md)的封面、口播和字幕里写的还书地点是否一致，AI 需要读多少？
+
+| 同一个问题，三种读法 | 文件数 | 正文 token |
+| --- | ---: | ---: |
+| 连同历史稿和检查记录一起读 | 12 | 877 |
+| 从项目首页找到三份当前稿，再读正文 | 4 | 377 |
+| 已经知道路径，直接读三份当前稿 | 3 | 142 |
+
+**路径已知时，连首页也可以跳过。** 如果接着问“当时为什么把东门写进标题”，再去翻[那次的修改记录](examples/library/work/east-gate/README.md)。这组数字只算文件正文，不能据此推算一次对话能省多少钱。
+
+<details>
+<summary>复算这组数</summary>
+
+在仓库根目录运行，需要 Python 3.9+ 和 [tiktoken](https://github.com/openai/tiktoken)。首次运行可能下载编码表。
+
+```sh
+python -B tools/benchmark.py --tokens
+```
+
+[脚本](tools/benchmark.py)用 `o200k_base` 逐份统计 `examples/library` 里的 Markdown 和字幕，排除另作交接练习的 `transfer.md`。三种读法都包含同样的三份当前稿。没有运行模型，也没计入指令、工具调用或维护首页的成本。[把维护和补读的成本也算进去](README.zh-CN.md#整理一次回来几次才划算)。
+
+</details>
+
+同样的道理也适用于写代码。上次导出和验收用过的脚本，这次先找来试。遇到反复要算、又很费时的步骤，才考虑多存一份结果。复用前核对输入、参数和工具版本，最后仍要验收。[什么时候值得用存储换时间？](skills/human-ai-workspace/references/reuse.md)
+
+## 试试改到一半，人又动了原稿
+
+3.3.0 加了一个[原名修订工具](skills/human-ai-workspace/references/revision.md)。下载仓库后，在根目录运行下面这条命令。只用 Python 标准库，演示在临时目录里完成。
+
+```sh
+python -B -S -X utf8 examples/try_revision.py
+```
+
+[演示](examples/try_revision.py)用同一张海报跑两次。第一次改完标题，原来的链接就能打开新稿。第二次，候选稿已经写好，人又在原稿上加了一句“下雨改期”。工具会停下来，保留两份内容等人合并。演示结束后临时目录自动清除。文件被占用时也不能把另存一份当作交付完成。
+
+## 换个 AI，能接着做吗？
+
+不用安装。把[这一页交接](examples/riverwalk/README.md)的正文复制到一个新对话里，问它这三个问题。
 
 ```text
 明晚我几点去哪儿集合？下周的通知现在能发吗？我亲手改的那句话还在吗？
@@ -36,6 +79,8 @@
 ```sh
 npx skills add xtqismydog/human-ai-workspace --skill human-ai-workspace -a codex
 ```
+
+想让这套偏好随项目一起生效，可以把 [AGENTS.md 示例](examples/AGENTS.example.md)里适用的条目合并进已有说明。安装 Skill 不会自动写入这些偏好。
 
 今天收工前，告诉它你刚做的决定。
 

@@ -14,6 +14,20 @@ Open the [walk handoff](examples/riverwalk/README.md). Tomorrow’s guide still 
 
 This Agent Skill helps people change the plan, edit the actual work and hand it to another assistant without replaying the chat. Ordinary project files carry the decision, its timing and the human edits that must survive. Both sample projects are fictional and written in Chinese.
 
+## Keep one current file per purpose
+
+With 3.3.0, you can merge the relevant lines of the [optional Chinese AGENTS.md example](examples/AGENTS.example.md) into your project instructions. Keep existing rules. Put the purpose, current result and pending decision where a person will see them. A revised poster keeps its path. A script for the host serves a different purpose and keeps its own link.
+
+If the agent knows the path, it can go straight to the file. Otherwise it follows the shared project page and opens the relevant drafts. Reuse existing build and test commands. [Weigh storage against recomputation](skills/human-ai-workspace/references/reuse.md) and validate inputs, tool versions and outputs before relying on a cached result.
+
+Run the [poster demo](examples/try_revision.py) from the repository root with Python 3.9+. It only writes to temporary directories.
+
+```sh
+python -B -S -X utf8 examples/try_revision.py
+```
+
+The first run backs up the old poster, checks the candidate and verifies the replacement at the original path. The second detects a human edit after staging and stops with both versions intact. Use [revise.py](skills/human-ai-workspace/scripts/revise.py) only for trusted local files. Review content separately. The helper cannot lock out every external writer. [Procedure in Chinese](skills/human-ai-workspace/references/revision.md) · [Tests](tests/test_revision.py)
+
 ## Can another person pick it up?
 
 Give two assistants the same project and the same late change. Have one use the skill. Hand each result to a fresh reader who never saw the conversation. Ask where to go tomorrow, when to send next week’s notice and whether the line you edited survived.

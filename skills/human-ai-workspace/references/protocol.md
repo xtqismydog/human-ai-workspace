@@ -2,6 +2,8 @@
 
 Read before substantial file organization, artifact replacement, or publishing.
 
+For a revision of one existing local file use [the stable-path procedure](revision.md). Verify the original path before reporting success. A locked file is pending, even if a renamed sibling opens or the index points at it.
+
 ## Map roles onto the actual project
 
 | Role | Reuse first | Contract |
